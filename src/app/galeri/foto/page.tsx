@@ -36,7 +36,7 @@ export default function GaleriFotoPage() {
       <section className="bg-emerald-800 py-16 text-white">
         <div className="container mx-auto px-4 text-center">
           <h1 className="mb-4 text-4xl font-bold">Galeri Foto</h1>
-          <p className="text-emerald-100">Dokumentasi kegiatan PP Modern Roudlotul Abror</p>
+          <p className="text-emerald-100">Dokumentasi Fasilitas Ponpes</p>
           {isAdmin && <button onClick={() => setEditing(true)} className="mt-6 rounded-lg bg-amber-500 px-5 py-2.5 font-bold text-emerald-950">Edit Galeri Foto</button>}
         </div>
       </section>

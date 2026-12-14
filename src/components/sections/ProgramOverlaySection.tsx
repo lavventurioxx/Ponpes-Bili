@@ -3,18 +3,18 @@ import React from 'react';
 export function ProgramOverlaySection() {
   const highlights = [
     {
-      title: "Tahfidz Al-Qur'an",
-      desc: "Hafalan 30 Juz secara mutqin",
+      title: "Madrasah Diniyyah Takmiliyyah",
+      desc: "Formal agama untuk semua jenjang, dari SD sampai kuliah.",
       icon: "🕌"
     },
     {
-      title: "Kajian Kitab Kuning",
-      desc: "Pendalaman Turats Pesantren",
+      title: "Tahfidz 30 Juz & Tahsinul Qur'an",
+      desc: "Untuk yang berminat, terutama santri yang menetap di pondok.",
       icon: "📚"
     },
     {
-      title: "Madrasah Diniyah",
-      desc: "Pendidikan keagamaan terstruktur",
+      title: "Fokus Kitab Kuning",
+      desc: "Pendalaman Turats untuk semua santri dari jenjang SMP sampai kuliah.",
       icon: "🎓"
     },
     {

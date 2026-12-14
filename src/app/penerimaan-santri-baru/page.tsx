@@ -42,6 +42,7 @@ export default function PenerimaanSantriBaru() {
                     'Membayar pendaftaran Rp. 75.000',
                     'Syahriyah Santri Mukim Rp. 200.000 (makan 3x sehari)',
                     'Syahriyah Santri Non Mukim Rp. 60.000 (makan 1x sehari)',
+                    'Tambahan program Pesantren Kilat Rp. 125.000',
                     'Anak Yatim/Yatim Piyatu Tidak dipungut biaya',
                   ].map((item, i) => (
                     <li key={i} className="flex items-start gap-3">
@@ -162,7 +163,7 @@ export default function PenerimaanSantriBaru() {
       {/* CTA Bawah */}
       <section className="py-12 bg-amber-500 text-emerald-950 text-center">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-extrabold mb-4">Daftar Sekarang..!</h2>
+          <h2 className="text-3xl font-extrabold mb-4">Pendaftaran Santri Baru</h2>
           <p className="text-lg font-medium opacity-90 mb-6">Kuota terbatas. Segera daftarkan putra-putri Anda.</p>
           <Link
             href="/penerimaan-santri-baru/daftar"
@@ -182,7 +183,7 @@ export default function PenerimaanSantriBaru() {
                 Bagaimana cara mendaftar secara online?
                 <span aria-hidden="true" className="float-right text-emerald-700 group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 max-w-3xl text-gray-600">Pilih tombol Isi Formulir Pendaftaran, lengkapi data calon santri dan orang tua/wali, pilih program, lalu unggah berkas yang diminta. Setelah berhasil, simpan nomor pendaftaran untuk mengecek status.</p>
+              <p className="mt-3 max-w-3xl text-gray-600">Pilih tombol Isi Formulir Pendaftaran, lengkapi data calon santri dan orang tua/wali, pilih program, lalu unggah berkas yang diminta. Setelah berhasil, cek status menggunakan nama lengkap calon santri yang didaftarkan.</p>
             </details>
             <details className="group py-5">
               <summary className="cursor-pointer list-none pr-8 font-bold text-emerald-950 marker:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
@@ -196,7 +197,7 @@ export default function PenerimaanSantriBaru() {
                 Bagaimana cara mengetahui hasil pendaftaran?
                 <span aria-hidden="true" className="float-right text-emerald-700 group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 max-w-3xl text-gray-600">Buka halaman Cek Status dan masukkan nomor pendaftaran yang diberikan setelah formulir berhasil dikirim.</p>
+              <p className="mt-3 max-w-3xl text-gray-600">Buka halaman Cek Status dan masukkan nama lengkap calon santri persis seperti yang diisi pada formulir.</p>
             </details>
             <details className="group py-5">
               <summary className="cursor-pointer list-none pr-8 font-bold text-emerald-950 marker:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">

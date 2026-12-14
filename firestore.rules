@@ -42,13 +42,38 @@ service cloud.firestore {
     }
 
     // Ringkasan aman yang dapat dipakai pendaftar untuk mengecek status tanpa akun.
-    match /status_pendaftaran/{registrationNumber} {
-      allow create: if isAdmin() || (request.auth == null
-        && request.resource.data.nomorPendaftaran == registrationNumber
+    match /status_pendaftaran/{registrationId} {
+      allow create: if isAdmin()
+        || (request.auth == null
         && request.resource.data.status == 'Menunggu Proses'
-        && request.resource.data.keys().hasOnly(['nomorPendaftaran', 'status', 'submittedAt']));
-      allow get: if isAdmin() || resource.data.keys().hasOnly(['nomorPendaftaran', 'status', 'submittedAt']);
-      allow list: if false;
+        && request.resource.data.namaLengkapHash is string
+        && request.resource.data.namaLengkapHash.size() == 64
+        && getAfter(/databases/$(database)/documents/pendaftaran/$(registrationId)).data.userId == registrationId
+        && getAfter(/databases/$(database)/documents/pendaftaran/$(registrationId)).data.namaLengkapHash == request.resource.data.namaLengkapHash
+        && request.resource.data.keys().hasOnly([
+          'namaLengkapHash',
+          'status',
+          'submittedAt'
+        ]))
+        || (request.auth == null
+          && request.resource.data.nomorPendaftaran == registrationId
+          && request.resource.data.status == 'Menunggu Proses'
+          && request.resource.data.keys().hasOnly(['nomorPendaftaran', 'status', 'submittedAt']));
+      allow get: if isAdmin() || (
+        (resource.data.keys().hasOnly([
+            'namaLengkapHash',
+            'status',
+            'submittedAt'
+          ])
+          && resource.data.namaLengkapHash is string
+          && resource.data.status is string
+          && resource.data.submittedAt is string)
+        || resource.data.keys().hasOnly(['nomorPendaftaran', 'status', 'submittedAt'])
+      );
+      allow list: if isAdmin() || (
+        request.query.limit <= 10
+        && resource.data.namaLengkapHash is string
+      );
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }

@@ -16,7 +16,7 @@ export default function KebijakanPrivasiPage() {
       <div className="space-y-8 leading-7">
         <section>
           <h2 className="mb-2 text-xl font-bold text-emerald-950">Data yang kami kumpulkan</h2>
-          <p>Saat mengisi pendaftaran, kami menerima data calon santri dan orang tua/wali seperti nama, NIK, jenis kelamin, tempat dan tanggal lahir, alamat, nomor telepon, pilihan program, serta gambar Kartu Keluarga, akta kelahiran, dan bukti pembayaran. Saat menggunakan fitur cek status, nomor pendaftaran digunakan untuk menemukan status permohonan.</p>
+          <p>Saat mengisi pendaftaran, kami menerima data calon santri dan orang tua/wali seperti nama, NIK, jenis kelamin, tempat dan tanggal lahir, alamat, nomor telepon, pilihan program, serta gambar Kartu Keluarga, akta kelahiran, dan bukti pembayaran. Saat menggunakan fitur cek status, nama lengkap calon santri digunakan untuk menemukan status permohonan. Karena pencarian memakai nama, hasil status dapat dilihat oleh siapa pun yang mengetahui nama lengkap tersebut.</p>
         </section>
 
         <section>

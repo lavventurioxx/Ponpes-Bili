@@ -49,7 +49,7 @@ export function HeroSection() {
               href="/penerimaan-santri-baru"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-[#d4a83a] to-[#c8a951] hover:from-[#c8a951] hover:to-[#a88730] text-[#0a2b1a] rounded-2xl font-bold text-lg transition-all shadow-lg shadow-[#c8a951]/20 hover:shadow-xl hover:shadow-[#c8a951]/30 hover:-translate-y-1 animate-pulse-glow"
             >
-              Daftar Santri Baru
+              Pendaftaran Santri Baru
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
             </Link>
             <Link

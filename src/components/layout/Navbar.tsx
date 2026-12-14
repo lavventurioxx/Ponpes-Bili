@@ -117,7 +117,7 @@ export function Navbar() {
                     Login
                   </Link>
                   <Link href="/penerimaan-santri-baru" className="text-white font-bold text-sm bg-[#1b5e3b] hover:bg-[#14462c] px-6 py-2.5 rounded-full transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
-                    Daftar Sekarang &rarr;
+                    Pendaftaran Santri Baru &rarr;
                   </Link>
                 </>
               ) : (
@@ -204,7 +204,7 @@ export function Navbar() {
                     onClick={toggleMobileMenu}
                     className="block text-center font-bold text-white bg-[#1b5e3b] py-3 rounded-full shadow-md"
                   >
-                    Daftar Sekarang
+                    Pendaftaran Santri Baru
                   </Link>
                 </>
               ) : (

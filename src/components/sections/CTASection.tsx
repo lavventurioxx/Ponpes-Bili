@@ -49,7 +49,7 @@ export function CTASection() {
               href="/penerimaan-santri-baru"
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#c8a951] hover:bg-[#a88730] text-[#14462c] rounded-full font-bold text-lg transition-transform hover:-translate-y-1 shadow-lg"
             >
-              Daftar Santri Baru
+              Pendaftaran Santri Baru
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
             </Link>
           </div>

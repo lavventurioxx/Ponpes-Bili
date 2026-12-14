@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { doc, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { uploadPrivateDocument } from '@/lib/supabase';
+import { hashApplicantName } from '@/lib/registration';
 
 export default function DaftarPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [registrationId, setRegistrationId] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [selectedPrograms, setSelectedPrograms] = useState<string[]>([]);
   const [programError, setProgramError] = useState('');
@@ -88,8 +88,12 @@ export default function DaftarPage() {
       if (formData.jenisPendaftaran === 'Santri Tetap' && (selectedPrograms.length < 1 || selectedPrograms.length > 3)) {
         throw new Error('Pilih minimal 1 dan maksimal 3 program untuk Santri Tetap.');
       }
+      if (formData.namaLengkap.trim().length < 2 || formData.namaLengkap.trim().length > 120) {
+        throw new Error('Nama lengkap calon santri harus terdiri dari 2 sampai 120 karakter.');
+      }
 
       const newRegistrationId = crypto.randomUUID();
+      const namaLengkapHash = await hashApplicantName(formData.namaLengkap);
 
       const kartuKeluargaUrl = await uploadDocument(kartuKeluarga, newRegistrationId, 'kartu-keluarga', 0);
       const aktaKelahiranUrl = await uploadDocument(aktaKelahiran, newRegistrationId, 'akta-kelahiran', 1);
@@ -99,6 +103,8 @@ export default function DaftarPage() {
       const batch = writeBatch(db);
       batch.set(doc(db, 'pendaftaran', newRegistrationId), {
         ...formData,
+        namaLengkap: formData.namaLengkap.trim().replace(/\s+/g, ' '),
+        namaLengkapHash,
         nomorPendaftaran: registrationNumber,
         kartuKeluargaUrl,
         aktaKelahiranUrl,
@@ -109,14 +115,13 @@ export default function DaftarPage() {
         submittedAt: new Date().toISOString(),
         privacyAcceptedAt: new Date().toISOString()
       });
-      batch.set(doc(db, 'status_pendaftaran', registrationNumber), {
-        nomorPendaftaran: registrationNumber,
+      batch.set(doc(db, 'status_pendaftaran', newRegistrationId), {
+        namaLengkapHash,
         status: 'Menunggu Proses',
         submittedAt: new Date().toISOString()
       });
       await batch.commit();
       setUploadProgress(100);
-      setRegistrationId(registrationNumber);
       setIsSuccess(true);
     } catch (error) {
       console.error("Gagal menyimpan data:", error);
@@ -142,7 +147,7 @@ export default function DaftarPage() {
             Terima kasih telah mendaftar di Pondok Pesantren Modern Roudlotul Abror. Kami akan segera memproses data Anda.
           </p>
           <p className="text-gray-700 mb-8">
-            Nomor pendaftaran Anda: <strong className="break-all">{registrationId}</strong>. Simpan nomor ini untuk mengecek status pendaftaran.
+            Cek status pendaftaran menggunakan nama lengkap calon santri yang didaftarkan.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link href="/penerimaan-santri-baru/status" className="inline-block px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition-colors">
@@ -201,7 +206,7 @@ export default function DaftarPage() {
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Nama Lengkap</label>
-                    <input name="namaLengkap" value={formData.namaLengkap} onChange={handleChange} required type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all" placeholder="Contoh: Muhammad Al Fatih" />
+                    <input name="namaLengkap" value={formData.namaLengkap} onChange={handleChange} required type="text" minLength={2} maxLength={120} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all" placeholder="Contoh: Muhammad Al Fatih" />
                   </div>
                   
                   <div>
@@ -298,6 +303,28 @@ export default function DaftarPage() {
                 )}
                 {programError && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{programError}</p>}
               </div>
+
+              <section aria-labelledby="payment-details-title" className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+                <h3 id="payment-details-title" className="text-lg font-bold text-emerald-950">Informasi Pembayaran</h3>
+                <div className="mt-3 rounded-lg bg-white p-4 text-sm text-gray-700">
+                  <p className="font-bold text-gray-900">LAILI MAFTUHAH</p>
+                  <p>Bank BRI</p>
+                  <p className="font-semibold tracking-wide">311501045510539</p>
+                </div>
+                <ul className="mt-4 space-y-2 text-sm text-gray-700">
+                  <li>Biaya pendaftaran: <strong>Rp75.000</strong></li>
+                  {formData.jenisPendaftaran === 'Santri Tetap' && (
+                    <>
+                      <li>Syahriyah Santri Mukim: <strong>Rp200.000/bulan</strong> (makan 3x sehari).</li>
+                      <li>Syahriyah Santri Non Mukim: <strong>Rp60.000/bulan</strong> (makan 1x sehari).</li>
+                    </>
+                  )}
+                  {formData.jenisPendaftaran === 'Santri Pesantren Kilat' && (
+                    <li>Tambahan program Pesantren Kilat: <strong>Rp125.000</strong>.</li>
+                  )}
+                </ul>
+                <p className="mt-3 text-xs leading-relaxed text-gray-600">Pastikan nominal dan rincian pembayaran sesuai jenis pendaftaran. Simpan bukti transfer untuk diunggah pada formulir.</p>
+              </section>
 
               {/* Berkas Pendaftaran */}
               <div>

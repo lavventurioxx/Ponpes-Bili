@@ -4,9 +4,10 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { collection, getDocs, doc, updateDoc, writeBatch, serverTimestamp, deleteField } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { createPrivateDocumentUrl } from '@/lib/supabase';
+import { hashApplicantName } from '@/lib/registration';
 import * as XLSX from 'xlsx';
 
 // =================== TOAST ===================
@@ -79,24 +80,28 @@ export default function AdminDashboardPage() {
       querySnapshot.forEach((doc) => {
         list.push({ id: doc.id, ...doc.data() } as Pendaftar);
       });
-      for (let start = 0; start < list.length; start += 450) {
+      for (let start = 0; start < list.length; start += 250) {
         const statusBatch = writeBatch(db);
-        list.slice(start, start + 450).forEach((pendaftar) => {
+        const batchPendaftar = list.slice(start, start + 250);
+        for (const pendaftar of batchPendaftar) {
           const registrationNumber = pendaftar.nomorPendaftaran || pendaftar.id.slice(0, 8).toUpperCase();
-          statusBatch.set(doc(db, 'status_pendaftaran', registrationNumber), {
-            nomorPendaftaran: registrationNumber,
-            namaLengkap: deleteField(),
+          statusBatch.set(doc(db, 'status_pendaftaran', pendaftar.id), {
+            namaLengkapHash: await hashApplicantName(pendaftar.namaLengkap),
             status: pendaftar.status,
             submittedAt: pendaftar.submittedAt,
-          }, { merge: true });
-        });
-        if (list.length > 0) await statusBatch.commit();
+          });
+          if (registrationNumber !== pendaftar.id) {
+            statusBatch.delete(doc(db, 'status_pendaftaran', registrationNumber));
+          }
+        }
+        if (batchPendaftar.length > 0) await statusBatch.commit();
       }
       // Sort by submitted date descending
       list.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
       setPendaftarList(list);
     } catch (error) {
       console.error("Error fetching data:", error);
+      handleShowToast('error', 'Data pendaftar atau ringkasan status gagal dimuat. Periksa koneksi dan Firestore Rules.');
     } finally {
       setLoadingData(false);
     }
@@ -147,13 +152,11 @@ export default function AdminDashboardPage() {
     try {
       const batch = writeBatch(db);
       batch.update(doc(db, 'pendaftaran', id), { status: newStatus });
-      const registrationNumber = pendaftar.nomorPendaftaran || id.slice(0, 8).toUpperCase();
-      batch.set(doc(db, 'status_pendaftaran', registrationNumber), {
-        nomorPendaftaran: registrationNumber,
-        namaLengkap: deleteField(),
+      batch.set(doc(db, 'status_pendaftaran', id), {
+        namaLengkapHash: await hashApplicantName(pendaftar.namaLengkap),
         status: newStatus,
         submittedAt: pendaftar.submittedAt,
-      }, { merge: true });
+      });
 
       // Gunakan ID deterministik agar penerimaan ulang tidak membuat santri duplikat.
       if (newStatus === 'Diterima') {
